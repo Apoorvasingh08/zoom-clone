@@ -1,7 +1,10 @@
+import "dotenv/config";
+import dns from "node:dns";
 import express from "express";
-import { createServer } from "node:http";
 
-import { Server } from "socket.io";
+// Fixes MongoDB Atlas SRV lookup failures on some Windows/Node setups
+dns.setDefaultResultOrder("ipv4first");
+import { createServer } from "node:http";
 
 import mongoose from "mongoose";
 import { connectToSocket } from "./controllers/socketManager.js";
@@ -11,10 +14,10 @@ import userRoutes from "./routes/users.routes.js";
 
 const app = express();
 const server = createServer(app);
-const io = connectToSocket(server);
+connectToSocket(server);
 
+const PORT = process.env.PORT || 8000;
 
-app.set("port", (process.env.PORT || 8000))
 app.use(cors());
 app.use(express.json({ limit: "40kb" }));
 app.use(express.urlencoded({ limit: "40kb", extended: true }));
@@ -22,18 +25,21 @@ app.use(express.urlencoded({ limit: "40kb", extended: true }));
 app.use("/api/v1/users", userRoutes);
 
 const start = async () => {
-    app.set("mongo_user")
-    const connectionDb = await mongoose.connect("mongodb+srv://imdigitalashish:imdigitalashish@cluster0.cujabk4.mongodb.net/")
+    const mongoUri = process.env.MONGODB_URI;
+    if (!mongoUri) {
+        console.error("MONGODB_URI is missing. Copy backend/.env.example to backend/.env");
+        process.exit(1);
+    }
 
-    console.log(`MONGO Connected DB HOst: ${connectionDb.connection.host}`)
-    server.listen(app.get("port"), () => {
-        console.log("LISTENIN ON PORT 8000")
+    const connectionDb = await mongoose.connect(mongoUri);
+    console.log(`MongoDB connected: ${connectionDb.connection.host}`);
+
+    server.listen(PORT, () => {
+        console.log(`Server listening on port ${PORT}`);
     });
+};
 
-
-
-}
-
-
-
-start();
+start().catch((err) => {
+    console.error("Failed to start server:", err.message);
+    process.exit(1);
+});
