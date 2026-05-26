@@ -45,7 +45,7 @@ export default function LandingPage() {
                 </div>
                 <div>
 
-                    <img src="/mobile.png" alt="" />
+                    <img src={`${process.env.PUBLIC_URL}/mobile.png`} alt="ConnectCall on mobile" />
 
                 </div>
             </div>

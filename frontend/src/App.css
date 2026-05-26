@@ -1,62 +1,94 @@
+/* Shared full-page layout with background image + gradient overlay */
+.appPage,
 .landingPageContainer {
   width: 100vw;
-  height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+  min-height: 100vh;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 27, 75, 0.85) 50%, rgba(49, 46, 129, 0.82) 100%),
+    url("./background.png");
   background-repeat: no-repeat;
   background-size: cover;
+  background-position: center;
   color: white;
 }
 
-.landingPageContainer nav {
+.landingPageContainer nav,
+.appPage .navBar {
   padding-inline: 1.2rem;
   padding-block: 1.6rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-
 }
 
-.landingPageContainer nav h2 {
+.landingPageContainer nav h2,
+.appPage .navBar h2 {
   font-size: 1.8rem;
   font-weight: 500;
+  color: white;
 }
 
 .landingPageContainer nav .navlist {
   display: flex;
   gap: 1.6rem;
   cursor: pointer;
+  align-items: center;
+}
 
+.landingPageContainer nav .navlist p {
+  margin: 0;
+  transition: opacity 0.2s;
+}
+
+.landingPageContainer nav .navlist p:hover {
+  opacity: 0.8;
 }
 
 .landingMainContainer {
   display: flex;
   justify-content: space-between;
   padding-inline: 3rem;
-  height: 80vh;
+  min-height: calc(100vh - 5rem);
   align-items: center;
 }
 
-.landingMainContainer>div:nth-child(1) {
+.landingMainContainer > div:nth-child(1) {
   font-size: 2.2rem;
+  max-width: 520px;
 }
 
-.landingMainContainer>div:nth-child(1) div[role='button'] {
+.landingMainContainer > div:nth-child(1) p {
+  font-size: 1.1rem;
+  margin-top: 1rem;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+.landingMainContainer > div:nth-child(1) div[role='button'] {
   background: var(--accent);
   width: fit-content;
-  padding: 1rem;
+  padding: 1rem 1.5rem;
   border-radius: 20px;
   margin-top: 1.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-.landingMainContainer>div:nth-child(1) div[role='button'] a {
+.landingMainContainer > div:nth-child(1) div[role='button']:hover {
+  background: var(--accent-hover);
+}
+
+.landingMainContainer > div:nth-child(1) div[role='button'] a {
   text-decoration: none;
   color: white;
   font-size: 1.7rem;
 }
 
-.landingMainContainer>div:nth-child(2) img {
+.landingMainContainer > div:nth-child(2) img {
   height: 70vh;
   width: auto;
+  max-width: 45vw;
+  object-fit: contain;
 }
 
 .navBar {
@@ -64,33 +96,117 @@
   align-items: center;
   justify-content: space-between;
   padding-inline: 20px;
-  text-align: center;
-
-}
-.meetContainer {
-  display: flex;
-  padding-inline: 20px;
-  height: 80vh;
-  gap: 10vw;
-  justify-content: center;
+  color: white;
 }
 
-
-
-.leftPanel {
-  height: 100%;
+.navBar .navActions {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+  color: white;
+}
 
+.meetContainer {
+  display: flex;
+  padding-inline: 3rem;
+  min-height: calc(100vh - 5rem);
+  gap: 8vw;
+  justify-content: center;
+  align-items: center;
+}
+
+.leftPanel {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 520px;
+}
+
+.leftPanel h2 {
+  font-size: 1.8rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+
+.meetForm {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-start;
 }
 
 .rightPanel {
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .rightPanel > img {
   width: 30vw;
+  max-width: 380px;
   height: auto;
   border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.historyContainer {
+  padding: 1rem 3rem 3rem;
+  max-width: 720px;
+}
+
+.historyContainer h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.historyCard {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  backdrop-filter: blur(8px);
+}
+
+.historyCard .MuiTypography-root {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.historyEmpty {
+  opacity: 0.85;
+  font-size: 1.1rem;
+  padding: 2rem 0;
+}
+
+@media (max-width: 900px) {
+  .landingMainContainer,
+  .meetContainer {
+    flex-direction: column;
+    padding-inline: 1.5rem;
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .landingMainContainer > div:nth-child(1) {
+    font-size: 1.6rem;
+  }
+
+  .landingMainContainer > div:nth-child(2) img {
+    height: 40vh;
+    max-width: 80vw;
+  }
+
+  .rightPanel > img {
+    width: 60vw;
+  }
+
+  .meetForm {
+    justify-content: center;
+  }
 }

@@ -12,8 +12,20 @@ import ScreenShareIcon from '@mui/icons-material/ScreenShare';
 import StopScreenShareIcon from '@mui/icons-material/StopScreenShare'
 import ChatIcon from '@mui/icons-material/Chat'
 import server from '../environment';
+import { APP_NAME } from '../config/app';
 
 const server_url = server;
+
+const textFieldSx = {
+    '& .MuiOutlinedInput-root': {
+        color: 'white',
+        '& fieldset': { borderColor: 'rgba(255,255,255,0.4)' },
+        '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.7)' },
+        '&.Mui-focused fieldset': { borderColor: 'var(--accent-muted)' },
+    },
+    '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
+    '& .MuiInputLabel-root.Mui-focused': { color: 'var(--accent-muted)' },
+};
 
 var connections = {};
 
@@ -433,6 +445,7 @@ export default function VideoMeetComponent() {
 
     
     let connect = () => {
+        if (!username.trim()) return;
         setAskForUsername(false);
         getMedia();
     }
@@ -443,18 +456,41 @@ export default function VideoMeetComponent() {
 
             {askForUsername === true ?
 
-                <div>
+                <div className={styles.lobbyContainer}>
+                    <div className={styles.lobbyCard}>
+                        <p className={styles.lobbyBrand}>{APP_NAME}</p>
+                        <h2 className={styles.lobbyTitle}>Join the meeting</h2>
+                        <p className={styles.lobbySubtitle}>
+                            Enter your display name, then connect. Allow camera and microphone when prompted.
+                        </p>
 
+                        <div className={styles.lobbyForm}>
+                            <TextField
+                                fullWidth
+                                label="Display name"
+                                value={username}
+                                onChange={e => setUsername(e.target.value)}
+                                onKeyDown={e => e.key === 'Enter' && connect()}
+                                variant="outlined"
+                                sx={textFieldSx}
+                                autoFocus
+                            />
+                            <Button
+                                fullWidth
+                                variant="contained"
+                                size="large"
+                                onClick={connect}
+                                disabled={!username.trim()}
+                            >
+                                Connect to call
+                            </Button>
+                        </div>
 
-                    <h2>Enter into Lobby </h2>
-                    <TextField id="outlined-basic" label="Username" value={username} onChange={e => setUsername(e.target.value)} variant="outlined" />
-                    <Button variant="contained" onClick={connect}>Connect</Button>
-
-
-                    <div>
-                        <video ref={localVideoref} autoPlay muted></video>
+                        <div className={styles.lobbyPreview}>
+                            <video ref={localVideoref} autoPlay muted playsInline />
+                            <p className={styles.lobbyPreviewLabel}>Camera preview</p>
+                        </div>
                     </div>
-
                 </div> :
 
 

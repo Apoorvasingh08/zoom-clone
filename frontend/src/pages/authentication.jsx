@@ -3,19 +3,13 @@ import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
 import TextField from '@mui/material/TextField';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import Typography from '@mui/material/Typography';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { AuthContext } from '../contexts/AuthContext';
 import { Snackbar } from '@mui/material';
-
-
 
 const defaultTheme = createTheme({
     palette: {
@@ -25,48 +19,54 @@ const defaultTheme = createTheme({
 
 export default function Authentication() {
 
-    
-
-    const [username, setUsername] = React.useState();
-    const [password, setPassword] = React.useState();
-    const [name, setName] = React.useState();
-    const [error, setError] = React.useState();
-    const [message, setMessage] = React.useState();
-
-
+    const [username, setUsername] = React.useState("");
+    const [password, setPassword] = React.useState("");
+    const [name, setName] = React.useState("");
+    const [error, setError] = React.useState("");
+    const [message, setMessage] = React.useState("");
     const [formState, setFormState] = React.useState(0);
-
-    const [open, setOpen] = React.useState(false)
-
+    const [open, setOpen] = React.useState(false);
+    const [loading, setLoading] = React.useState(false);
 
     const { handleRegister, handleLogin } = React.useContext(AuthContext);
 
+    const getErrorMessage = (err) => {
+        if (err.response?.data?.message) return err.response.data.message;
+        if (err.code === "ERR_NETWORK") return "Cannot reach server. Is the backend running on port 8000?";
+        return "Something went wrong. Please try again.";
+    };
+
     let handleAuth = async () => {
+        setError("");
+        setLoading(true);
+
         try {
-            if (formState === 0) {
-
-                let result = await handleLogin(username, password)
-
-
+            if (!username.trim() || !password.trim()) {
+                setError("Username and password are required");
+                return;
             }
-            if (formState === 1) {
-                let result = await handleRegister(name, username, password);
-                console.log(result);
+
+            if (formState === 0) {
+                await handleLogin(username.trim(), password);
+            } else {
+                if (!name.trim()) {
+                    setError("Full name is required");
+                    return;
+                }
+                const result = await handleRegister(name.trim(), username.trim(), password);
                 setUsername("");
-                setMessage(result);
+                setName("");
+                setPassword("");
+                setMessage(result || "User Registered");
                 setOpen(true);
-                setError("")
-                setFormState(0)
-                setPassword("")
+                setFormState(0);
             }
         } catch (err) {
-
-            console.log(err);
-            let message = (err.response.data.message);
-            setError(message);
+            setError(getErrorMessage(err));
+        } finally {
+            setLoading(false);
         }
-    }
-
+    };
 
     return (
         <ThemeProvider theme={defaultTheme}>
@@ -78,10 +78,9 @@ export default function Authentication() {
                     sm={4}
                     md={7}
                     sx={{
-                        backgroundImage: 'url(https://source.unsplash.com/random?wallpapers)',
+                        backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(49, 46, 129, 0.75) 100%), url(${process.env.PUBLIC_URL}/background.png)`,
                         backgroundRepeat: 'no-repeat',
-                        backgroundColor: (t) =>
-                            t.palette.mode === 'light' ? t.palette.grey[50] : t.palette.grey[900],
+                        backgroundColor: '#1e1b4b',
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                     }}
@@ -100,28 +99,29 @@ export default function Authentication() {
                             <LockOutlinedIcon />
                         </Avatar>
 
-
                         <div>
-                            <Button variant={formState === 0 ? "contained" : ""} onClick={() => { setFormState(0) }}>
+                            <Button variant={formState === 0 ? "contained" : "text"} onClick={() => { setFormState(0); setError(""); }}>
                                 Sign In
                             </Button>
-                            <Button variant={formState === 1 ? "contained" : ""} onClick={() => { setFormState(1) }}>
+                            <Button variant={formState === 1 ? "contained" : "text"} onClick={() => { setFormState(1); setError(""); }}>
                                 Sign Up
                             </Button>
                         </div>
 
-                        <Box component="form" noValidate sx={{ mt: 1 }}>
-                            {formState === 1 ? <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                id="username"
-                                label="Full Name"
-                                name="username"
-                                value={name}
-                                autoFocus
-                                onChange={(e) => setName(e.target.value)}
-                            /> : <></>}
+                        <Box component="form" noValidate sx={{ mt: 1, width: '100%' }} onSubmit={(e) => { e.preventDefault(); handleAuth(); }}>
+                            {formState === 1 && (
+                                <TextField
+                                    margin="normal"
+                                    required
+                                    fullWidth
+                                    id="fullName"
+                                    label="Full Name"
+                                    name="fullName"
+                                    value={name}
+                                    autoFocus
+                                    onChange={(e) => setName(e.target.value)}
+                                />
+                            )}
 
                             <TextField
                                 margin="normal"
@@ -131,9 +131,8 @@ export default function Authentication() {
                                 label="Username"
                                 name="username"
                                 value={username}
-                                autoFocus
+                                autoFocus={formState === 0}
                                 onChange={(e) => setUsername(e.target.value)}
-
                             />
                             <TextField
                                 margin="normal"
@@ -144,34 +143,31 @@ export default function Authentication() {
                                 value={password}
                                 type="password"
                                 onChange={(e) => setPassword(e.target.value)}
-
                                 id="password"
                             />
 
-                            <p style={{ color: "red" }}>{error}</p>
+                            {error && <p style={{ color: "red", marginTop: 8 }}>{error}</p>}
 
                             <Button
-                                type="button"
+                                type="submit"
                                 fullWidth
                                 variant="contained"
+                                disabled={loading}
                                 sx={{ mt: 3, mb: 2 }}
-                                onClick={handleAuth}
                             >
-                                {formState === 0 ? "Login " : "Register"}
+                                {loading ? "Please wait..." : formState === 0 ? "Login" : "Register"}
                             </Button>
-
                         </Box>
                     </Box>
                 </Grid>
             </Grid>
 
             <Snackbar
-
                 open={open}
                 autoHideDuration={4000}
                 message={message}
+                onClose={() => setOpen(false)}
             />
-
         </ThemeProvider>
     );
 }

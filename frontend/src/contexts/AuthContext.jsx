@@ -34,6 +34,7 @@ export const AuthProvider = ({ children }) => {
             if (request.status === httpStatus.CREATED) {
                 return request.data.message;
             }
+            throw new Error(request.data?.message || "Registration failed");
         } catch (err) {
             throw err;
         }

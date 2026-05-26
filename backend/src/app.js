@@ -2,7 +2,8 @@ import "dotenv/config";
 import dns from "node:dns";
 import express from "express";
 
-// Fixes MongoDB Atlas SRV lookup failures on some Windows/Node setups
+// Fixes MongoDB Atlas SRV lookup on some Windows networks
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 dns.setDefaultResultOrder("ipv4first");
 import { createServer } from "node:http";
 
